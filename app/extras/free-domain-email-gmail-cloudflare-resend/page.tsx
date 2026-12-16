@@ -81,7 +81,7 @@ const CONTENT: ArticleContent = {
       type: "steps",
       heading: "Step 3: Set up Resend SMTP in Gmail's “Send mail as” settings",
       retired:
-        "No longer recommended: Gmail is ending “Send mail as” for non-Google addresses in January 2027 and is already restricting new setups. Use Thunderbird instead (next step).",
+        "No longer recommended: Gmail is ending “Send mail as” for non-Google addresses in January 2027 and is already restricting new setups. Use Thunderbird instead (Steps 3a and 3b).",
       items: [
         "In Gmail on a computer, click the gear icon → **See all settings** → **Accounts and Import**.",
         "Next to **Send mail as**, click **Add another email address**.",
@@ -94,11 +94,22 @@ const CONTENT: ArticleContent = {
     },
     {
       type: "steps",
-      heading: "Step 3 (new): Send from your domain with Thunderbird",
+      heading: "Step 3a (new): Receive your email in Thunderbird",
       items: [
         "Download Thunderbird, a free email app, from thunderbird.net and install it on your computer.",
-        "Open Thunderbird and add your **Gmail** account: enter your name and Gmail address, click **Continue**, then **Done**, and sign in with Google in the window that opens. Your email, including everything Cloudflare forwards, now shows up in Thunderbird.",
-        "Click the menu (☰) → **Account Settings**, then **Outgoing Server (SMTP)** at the bottom of the list on the left, and click **Add**.",
+        "Open Thunderbird. The account setup screen opens the first time; later, you can get to it from the menu (☰) → **New Account** → **Existing Email**.",
+        "Enter your name and your **Gmail** address. Leave the password blank, and click **Continue**.",
+        "Thunderbird finds Gmail's settings on its own. Make sure **IMAP** is selected, then click **Done**.",
+        "A Google sign-in window opens. Sign in to your Gmail account and click **Allow** (or **Continue**) to let Thunderbird read and send your Gmail.",
+        `Your Gmail inbox and folders load in Thunderbird. Send a test message to \`${ADDRESS}\` from another email account: Cloudflare forwards it to Gmail, and it shows up in Thunderbird's inbox within a minute or two.`,
+      ],
+      note: "IMAP keeps Thunderbird and Gmail in sync: read, file, or delete a message in one, and it changes in the other, including the Gmail app on your phone. There's nothing to turn on in Gmail; IMAP access is always on.",
+    },
+    {
+      type: "steps",
+      heading: "Step 3b (new): Send from your domain with Thunderbird",
+      items: [
+        "In Thunderbird, click the menu (☰) → **Account Settings**, then **Outgoing Server (SMTP)** at the bottom of the list on the left, and click **Add**.",
         "Fill in the server: Server Name `smtp.resend.com`, Port `587`, Connection security **STARTTLS**, Authentication method **Normal password**, User Name `resend`. Click **OK**.",
         `Still in **Account Settings**, click your Gmail account, then **Manage Identities** → **Add**. Enter your name and \`${ADDRESS}\`, choose \`smtp.resend.com\` as the **Outgoing Server**, and click **OK**.`,
         "Select the new identity and click **Set Default**, so every new email goes out from your domain.",
@@ -155,7 +166,7 @@ const CONTENT: ArticleContent = {
     {
       question: "Can I have more than one address, like info@ and billing@?",
       answer:
-        "Yes. Add each address in Cloudflare Email Routing (or use the catch-all), and add each one as an identity in Thunderbird (Step 3) so you can reply from it.",
+        "Yes. Add each address in Cloudflare Email Routing (or use the catch-all), and add each one as an identity in Thunderbird (Step 3b) so you can reply from it.",
     },
     {
       question: "Can I use this setup to send newsletters?",
