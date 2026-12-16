@@ -33,7 +33,7 @@ const INCLUDED = [
   },
   {
     title: "One professional email address",
-    body: "A `you@yourbusiness.com` address, forwarded to your Gmail or similar inbox, so you keep using the inbox you already know. Here's [how the forwarding works](/extras/free-domain-email-gmail-cloudflare-resend#how-cloudflare-email-routing-resend-and-gmail-work-together).",
+    body: "A `you@yourbusiness.com` address, forwarded to your Gmail or similar inbox, so you keep using the inbox you already know. Here's [how the forwarding works](/extras/free-domain-email-gmail-cloudflare-resend#how-cloudflare-email-routing-resend-and-thunderbird-work-together).",
   },
   {
     title: "My full Search + AI Discovery service",
@@ -70,7 +70,7 @@ const FAQS: ServiceFaq[] = [
   {
     question: "How many businesses will you pick?",
     answer:
-      "One, and maybe more if the right projects come along. I'll pick the right project and get started right away.",
+      "~~One, and maybe more if the right projects come along. I'll pick the right project and get started right away.~~ Two businesses took me up on the offer, and it's now closed.",
   },
   {
     question: "Why do you need my analytics?",
@@ -80,6 +80,13 @@ const FAQS: ServiceFaq[] = [
 ];
 
 const CONTENT: ArticleContent = {
+  notice: {
+    heading: "Offer redeemed: I'm no longer taking applications",
+    body: [
+      "Two businesses took me up on this offer, so it's now closed. Thank you to everyone who applied and shared it.",
+      "Still need a website? See my [website design and development services](/services/website-design-development).",
+    ],
+  },
   intro: [
     "I'm giving away a custom website to a small business, **completely free**. It's designed and built from scratch, with free hosting, a professional email address, and setup on Google, AI answers, and the major map and listing sites. Your only required cost is a domain name, about $12 a year.",
     "Why free? I'm Ryan, a web designer and local search specialist who moved from Florida to be close to my kids. I'm building my portfolio here, and I'd rather show you what I can do than tell you. So I'll build one great website (maybe more, if the right projects come along) and let the results speak for themselves.",
@@ -94,24 +101,18 @@ const CONTENT: ArticleContent = {
       heading: "Who it's for",
       paragraphs: [
         "Any business in the US that needs a new website, or a better one, as long as it's family-friendly.",
-        "**Know a business owner who could use this?** Please share this page with friends, family, and anyone who runs a small business. The more people who see it, the better the project I can find.",
+        "~~**Know a business owner who could use this?** Please share this page with friends, family, and anyone who runs a small business. The more people who see it, the better the project I can find.~~",
       ],
-      share: true,
     },
   ],
   cta: {
-    heading: "Want the free website?",
-    body: "Tell me about your business and your current website, if you have one. I'll pick the right project and get started right away.",
+    heading: "Need a website for your business?",
+    body: "The free offer is closed, but I still design and build fast, custom websites for small businesses. Tell me about yours and your current site, if you have one.",
     serviceId: "website",
     button: "Tell me about your business",
     link: { href: "/services/website-design-development", label: "See my website services" },
   },
   faqs: FAQS,
-  share: {
-    text: "A free custom website for a small business, with free hosting and Google + AI search setup. Know someone who could use one?",
-    prompt: "**Know someone who needs a new site?** Share this page with them.",
-    apply: { prompt: "**Run a business that needs a new site?** Tell me about it.", label: "Submit your business", serviceId: "website" },
-  },
 };
 
 export default function FreeWebsitePage() {

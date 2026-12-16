@@ -1,6 +1,7 @@
 import { QUOTE_FROM, QUOTE_INBOX_EMAIL } from "../../lib/business";
 import { emailConfigured, escapeHtml, sendEmail } from "../../lib/email";
 import { getQuoteService } from "../../lib/quote-services";
+import { submissionFolder, zipLink } from "../../lib/quote-zip";
 import { getR2, presignGet } from "../../lib/r2";
 import { MAX_FILES, formatBytes } from "../../lib/upload-rules";
 
@@ -86,6 +87,9 @@ export async function POST(request: Request) {
   const fileLinks = r2
     ? await Promise.all(files.map(async (f) => ({ ...f, url: await presignGet(r2, f.key) })))
     : files.map((f) => ({ ...f, url: "" }));
+  // One link for every file, when there's more than one.
+  const folder = r2 && files.length > 1 ? submissionFolder(files.map((f) => f.key)) : null;
+  const allUrl = folder ? await zipLink(new URL(request.url).origin, folder) : "";
 
   const notes = str(contact.notes);
 
@@ -110,6 +114,7 @@ export async function POST(request: Request) {
     ${
       fileLinks.length
         ? `<h3 style="margin:24px 0 8px">Files (${fileLinks.length})</h3>
+    ${allUrl ? `<p style="font-size:14px;margin:0 0 8px"><a href="${escapeHtml(allUrl)}"><strong>Download all (.zip)</strong></a></p>` : ""}
     <ul style="font-size:14px;padding-left:18px">
       ${fileLinks
         .map(
@@ -127,7 +132,7 @@ export async function POST(request: Request) {
     ...rows.map(([label, value]) => `${label}: ${value}`),
     "",
     fileLinks.length
-      ? `Files:\n${fileLinks.map((f) => `- ${f.name} (${formatBytes(f.size)})${f.url ? `\n  ${f.url}` : ""}`).join("\n")}`
+      ? `Files:\n${allUrl ? `Download all (.zip): ${allUrl}\n` : ""}${fileLinks.map((f) => `- ${f.name} (${formatBytes(f.size)})${f.url ? `\n  ${f.url}` : ""}`).join("\n")}`
       : "No files attached.",
   ].join("\n");
 
