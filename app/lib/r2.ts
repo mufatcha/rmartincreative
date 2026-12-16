@@ -55,6 +55,47 @@ export async function presignGet(
   return signed.url;
 }
 
+export type R2Object = { key: string; size: number; lastModified: string };
+
+/** Every object whose key starts with `prefix` (S3 ListObjectsV2, all pages). */
+export async function listObjects(r2: R2Config, prefix: string): Promise<R2Object[]> {
+  const objects: R2Object[] = [];
+  let token = "";
+  do {
+    const url = new URL(`https://${r2.accountId}.r2.cloudflarestorage.com/${r2.bucket}`);
+    url.searchParams.set("list-type", "2");
+    url.searchParams.set("prefix", prefix);
+    if (token) url.searchParams.set("continuation-token", token);
+    const res = await r2.client.fetch(url.toString());
+    if (!res.ok) throw new Error(`R2 list failed: ${res.status} ${await res.text()}`);
+    const xml = await res.text();
+    for (const [, block] of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
+      const tag = (name: string) => block.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`))?.[1] ?? "";
+      objects.push({ key: decodeXml(tag("Key")), size: Number(tag("Size")), lastModified: tag("LastModified") });
+    }
+    token = /<IsTruncated>true<\/IsTruncated>/.test(xml)
+      ? decodeXml(xml.match(/<NextContinuationToken>([\s\S]*?)<\/NextContinuationToken>/)?.[1] ?? "")
+      : "";
+  } while (token);
+  return objects;
+}
+
+/** Fetches an object's body (signed request). */
+export async function getObject(r2: R2Config, key: string): Promise<Response> {
+  const res = await r2.client.fetch(objectUrl(r2, key));
+  if (!res.ok) throw new Error(`R2 get failed for ${key}: ${res.status}`);
+  return res;
+}
+
+function decodeXml(text: string): string {
+  return text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
 /** Keeps only safe characters so keys stay readable in the R2 dashboard. */
 export function sanitizeFileName(name: string): string {
   const cleaned = name

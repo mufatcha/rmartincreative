@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,7 +12,7 @@ import { IconArrowRight } from "./icons";
 import { COMMUNITY_GROUPS, SITE_URL } from "../lib/business";
 import { ABOUT } from "../lib/data/about";
 import { EXTRAS_HUB, extraShareMetadata, getExtra, getExtraCategory, getExtraSeries } from "../lib/data/extras";
-import { renderInlineLinks } from "../lib/inline-links";
+import { STRUCK, renderInlineLinks, renderStruck, stripStruck } from "../lib/inline-links";
 import { pageAlternates, pageTitle } from "../lib/seo";
 import type { ServiceFaq } from "../lib/services-data";
 
@@ -22,7 +22,8 @@ import type { ServiceFaq } from "../lib/services-data";
 
 export type ArticleBlock =
   | { type: "numbered"; heading: string; items: { title: string; body: string }[] }
-  | { type: "steps"; heading: string; items: string[]; note?: string }
+  /** `retired` strikes the steps through and shows why, for steps that no longer work. */
+  | { type: "steps"; heading: string; items: string[]; note?: string; retired?: string }
   | { type: "bullets"; heading: string; items: string[] }
   /** `share` adds the share buttons under the paragraphs (needs `share` on the article). */
   | { type: "text"; heading: string; paragraphs: string[]; share?: boolean }
@@ -43,6 +44,11 @@ export type ArticleBlock =
     };
 
 export type ArticleContent = {
+  /** A warning shown above the intro, for when part of the article goes out of date. */
+  notice?: { heading: string; body: string[] };
+  /** The on-page headline, when it should differ from the title (e.g. to strike
+   *  through words that are no longer true). Meta tags keep the title. */
+  headline?: string;
   intro: string[];
   blocks: ArticleBlock[];
   cta: {
@@ -69,7 +75,7 @@ type Share = { url: string; text: string };
  * link survives a changed estimate.
  */
 export function articleAnchor(text: string) {
-  return text
+  return stripStruck(text)
     .replace(/\s*\([^)]*\b(min|hrs?|hours?)\b[^)]*\)\s*$/i, "")
     .toLowerCase()
     .replace(/&/g, " and ")
@@ -99,7 +105,11 @@ const p = "leading-relaxed text-ink-soft";
  * Article text: "[text](/link)" links (see inline-links), plus **bold** and
  * `code` (for settings to type in, like a server name).
  */
-function rich(text: string) {
+function rich(text: string): ReactNode {
+  return renderStruck(text, richPart);
+}
+
+function richPart(text: string) {
   return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**"))
       return (
@@ -130,7 +140,7 @@ function Block({ block, share }: { block: ArticleBlock; share?: Share }) {
                     {i + 1}
                   </span>
                   <div>
-                    <h3 className="font-semibold">{item.title}</h3>
+                    <h3 className="font-semibold">{rich(item.title)}</h3>
                     <p className={`mt-2 ${p}`}>{rich(item.body)}</p>
                   </div>
                 </div>
@@ -139,22 +149,31 @@ function Block({ block, share }: { block: ArticleBlock; share?: Share }) {
           ))}
         </ol>
       );
-    case "steps":
+    case "steps": {
+      const struck = block.retired ? STRUCK : "";
       return (
         <>
+          {block.retired && (
+            <p role="note" className="mt-4 rounded-xl bg-orange-50 px-4 py-3 font-semibold text-red-700 ring-1 ring-orange-300">
+              {rich(block.retired)}
+            </p>
+          )}
           <ol className="mt-6 space-y-4">
             {block.items.map((step, i) => (
               <li key={step} className="flex gap-4">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-600 text-sm font-bold text-white">
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${block.retired ? "bg-ink/30" : "bg-sky-600"}`}
+                >
                   {i + 1}
                 </span>
-                <p className={`pt-1 ${p}`}>{rich(step)}</p>
+                <p className={`pt-1 ${p} ${struck}`}>{rich(step)}</p>
               </li>
             ))}
           </ol>
-          {block.note && <p className={`mt-6 text-sm ${p}`}>{rich(block.note)}</p>}
+          {block.note && <p className={`mt-6 text-sm ${p} ${struck}`}>{rich(block.note)}</p>}
         </>
       );
+    }
     case "bullets":
       return (
         <ul className="mt-6 space-y-4">
@@ -282,7 +301,22 @@ export default function ExtraArticle({ slug, content }: { slug: string; content:
           <Link href="/extras" className="text-xs font-semibold uppercase tracking-widest text-sky-600 hover:text-sky-700">
             {EXTRAS_HUB.title} · {series ? getExtraSeries(series).label : getExtraCategory(category).label}
           </Link>
-          <h1 className="mt-3 text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">{title}</h1>
+          <h1 className="mt-3 text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">{content.headline ? rich(content.headline) : title}</h1>
+          {content.notice && (
+            <aside role="note" className="mt-6 rounded-2xl border-l-4 border-red-600 bg-orange-50 p-5 shadow-sm ring-1 ring-orange-300 sm:p-6">
+              <p className="flex items-start gap-2.5 font-bold text-red-700">
+                <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className="mt-0.5 h-5 w-5 shrink-0">
+                  <path d="M10.3 3.9 1.8 18.4A2 2 0 0 0 3.5 21.4h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 8.5a1 1 0 0 1 1 1v4.5a1 1 0 0 1-2 0V9.5a1 1 0 0 1 1-1Zm0 8.2a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z" />
+                </svg>
+                {content.notice.heading}
+              </p>
+              {content.notice.body.map((para) => (
+                <p key={para} className="mt-2 text-red-950/90">
+                  {rich(para)}
+                </p>
+              ))}
+            </aside>
+          )}
           {content.intro.map((para, i) => (
             <p key={para} className={`${i === 0 ? "mt-6" : "mt-4"} text-lg ${p}`}>
               {rich(para)}
@@ -337,7 +371,11 @@ export default function ExtraArticle({ slug, content }: { slug: string; content:
           className={`scroll-mt-16 ${i % 2 === 1 ? "bg-paper-tint py-16 sm:py-20" : "py-16 sm:py-20"}`}
         >
           <div className="mx-auto max-w-3xl px-6">
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{block.heading}</h2>
+            <h2
+              className={`text-2xl font-bold tracking-tight sm:text-3xl ${block.type === "steps" && block.retired ? STRUCK : ""}`}
+            >
+              {rich(block.heading)}
+            </h2>
             <Block block={block} share={share} />
           </div>
         </section>

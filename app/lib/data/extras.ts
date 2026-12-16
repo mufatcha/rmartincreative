@@ -156,10 +156,9 @@ const EXTRAS_LIST: Extra[] = [
     kind: "note",
     category: "web",
     community: true,
-    pinned: true,
-    title: "A Free Website for a Local Business",
+    title: "A Free Website for a Local Business (Offer Redeemed)",
     description:
-      "I'm building a free custom website, plus Google and AI search setup, for a small business anywhere in the US. Here's what's included, and how to apply.",
+      "Offer redeemed: two small businesses took me up on a free custom website, plus Google and AI search setup. Here's what was included.",
     published: "2026-11-02",
     image: {
       src: "/webp-assets/free-website-for-a-local-business.webp",
@@ -283,7 +282,7 @@ const EXTRAS_LIST: Extra[] = [
     category: "web",
     title: "Free @YourDomain Email in Gmail with Cloudflare & Resend",
     description:
-      "How to set up free custom domain email in your personal Gmail: Cloudflare Email Routing receives, Resend sends. A free Google Workspace alternative.",
+      "How to set up free custom domain email in your personal Gmail: Cloudflare Email Routing receives, Resend sends. A free alternative to Google Workspace.",
     published: "2026-10-09",
     image: {
       src: "/webp-assets/free-yourdomain-email.webp",

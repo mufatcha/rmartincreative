@@ -41,7 +41,7 @@ const VIDEO_EXTENSIONS = ["mp4", "mov", "m4v", "webm", "avi", "mkv", "3gp"] as c
 const MB = 1024 * 1024;
 
 export const QUOTE_RULES: UploadRules = {
-  maxFiles: 20,
+  maxFiles: 50,
   maxFileBytes: 100 * MB,
   maxTotalBytes: 500 * MB,
   extensions: DOCUMENT_EXTENSIONS,

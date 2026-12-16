@@ -180,7 +180,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       {
         question: "How much does a website cost?",
         answer:
-          `A starter website — a single page or up to 5 pages — is ${startsAt("website-design-development")}, including a contact form, hosting, [email forwarding](/extras/free-domain-email-gmail-cloudflare-resend#how-cloudflare-email-routing-resend-and-gmail-work-together), and your domain for the first year. Bigger sites, online stores, overhauls, and update plans are quoted after a short conversation about what you need.`,
+          `A starter website — a single page or up to 5 pages — is ${startsAt("website-design-development")}, including a contact form, hosting, [email forwarding](/extras/free-domain-email-gmail-cloudflare-resend#how-cloudflare-email-routing-resend-and-thunderbird-work-together), and your domain for the first year. Bigger sites, online stores, overhauls, and update plans are quoted after a short conversation about what you need.`,
       },
       {
         question: "How much does a custom web app cost?",
