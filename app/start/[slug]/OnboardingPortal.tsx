@@ -268,19 +268,22 @@ export default function OnboardingPortal({ initial, preview = false }: { initial
         </ItemShell>
       );
     }
-    // Info text whose note is just a link: a big button, so it isn't missed.
-    const button = soleLink(item.help);
+    // Info text that's just a link (in the note, or the heading with no note):
+    // a big button, so it isn't missed.
+    const headingButton = !item.help.trim() ? soleLink(item.title) : null;
+    const button = headingButton ?? soleLink(item.help);
     return (
       <div key={item.id} className="my-4 rounded-2xl bg-violet-50 px-5 py-4 text-[15px] text-ink">
-        {item.title && (
+        {item.title && !headingButton && (
           <p className="font-semibold">
             <LinkText text={item.title} />
             {fresh}
           </p>
         )}
         {button ? (
-          <div className={item.title ? "mt-3" : ""}>
+          <div className={item.title && !headingButton ? "mt-3" : ""}>
             <LinkButton {...button} />
+            {headingButton && fresh}
           </div>
         ) : (
           item.help && (
