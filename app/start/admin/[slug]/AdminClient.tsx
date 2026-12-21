@@ -186,14 +186,16 @@ export default function AdminClient({ initial, siteUrl }: { initial: AdminPortal
         </ItemShell>
       );
     }
-    // Info text whose note is just a link shows as a button, as on the client's page.
-    const button = soleLink(item.help);
+    // Info text that's just a link (in the note, or the heading with no note)
+    // shows as a button, as on the client's page.
+    const headingButton = !item.help.trim() ? soleLink(item.title) : null;
+    const button = headingButton ?? soleLink(item.help);
     return (
       <div key={item.id} className="my-4 flex gap-3 rounded-2xl bg-violet-50 px-5 py-4 text-[15px]">
         <div className="min-w-0 flex-1">
-          {item.title && <p className="font-semibold"><LinkText text={item.title} /></p>}
+          {item.title && !headingButton && <p className="font-semibold"><LinkText text={item.title} /></p>}
           {button ? (
-            <div className={item.title ? "mt-3" : ""}>
+            <div className={item.title && !headingButton ? "mt-3" : ""}>
               <LinkButton {...button} />
             </div>
           ) : (
