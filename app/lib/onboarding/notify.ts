@@ -11,6 +11,7 @@
 import { BUSINESS_EMAIL, BUSINESS_NAME, SITE_URL } from "../business";
 import { escapeHtml, sendEmail } from "../email";
 import { formatBytes } from "../upload-rules";
+import { plainLinks } from "./links";
 import {
   SHARE_TYPES,
   clientsWithPending,
@@ -100,10 +101,10 @@ async function sendAdminDigest(db: D1, client: ClientRow) {
   for (const e of events) {
     if (e.type === "answer" && e.ref_id !== null) {
       const item = items.get(e.ref_id);
-      if (item) answers.push([item.title, answerText(state.responses[item.id]?.value) || "(cleared)"]);
+      if (item) answers.push([plainLinks(item.title), answerText(state.responses[item.id]?.value) || "(cleared)"]);
     } else if (e.type === "file" && e.ref_id !== null) {
       const f = files.get(e.ref_id);
-      if (f) uploads.push({ name: f.name, size: f.size, url: `${SITE_URL}${f.url}?download=1`, request: f.itemId ? (items.get(f.itemId)?.title ?? "") : UPLOAD_CATEGORIES.find((c) => c.key === (f.category ?? "misc"))!.title });
+      if (f) uploads.push({ name: f.name, size: f.size, url: `${SITE_URL}${f.url}?download=1`, request: f.itemId ? plainLinks(items.get(f.itemId)?.title ?? "") : UPLOAD_CATEGORIES.find((c) => c.key === (f.category ?? "misc"))!.title });
     } else if (e.type === "task" || e.type === "contact" || e.type === "note_ack" || e.type === "feedback") {
       tasks.push(e.summary);
     }

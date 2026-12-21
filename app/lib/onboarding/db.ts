@@ -25,7 +25,7 @@ import type {
   TaskState,
   Viewer,
 } from "./types";
-import { cleanLink, embedUrl, isLinkType } from "./links";
+import { cleanLink, embedUrl, isLinkType, plainLinks } from "./links";
 import { FIELD_TYPES, ITEM_KINDS, PLAN_STAGES, UPLOAD_CATEGORIES, isUploadCategory } from "./types";
 
 // The parts of the D1 API used here (avoids depending on @cloudflare/workers-types).
@@ -481,7 +481,7 @@ export async function saveAnswer(db: D1, client: ClientRow, itemId: number, valu
     )
     .bind(item.id, client.id, JSON.stringify(clean), now())
     .run();
-  await recordEvent(db, client.id, { actor: by, type: "answer", refId: item.id, summary: `Answered “${item.title}”` });
+  await recordEvent(db, client.id, { actor: by, type: "answer", refId: item.id, summary: `Answered “${plainLinks(item.title)}”` });
   return { ok: true };
 }
 
@@ -499,7 +499,7 @@ export async function setTask(db: D1, client: ClientRow, itemId: number, done: b
     actor: by,
     type: "task",
     refId: item.id,
-    summary: `${done ? "Checked off" : "Unchecked"} “${item.title}”`,
+    summary: `${done ? "Checked off" : "Unchecked"} “${plainLinks(item.title)}”`,
     // Ryan ticking his own checklist isn't news to the client.
     notified: by === "admin",
   });
@@ -518,7 +518,7 @@ export async function addFile(
   if (f.itemId !== null) {
     const item = await getItem(db, client.id, f.itemId);
     if (!item || item.kind !== "upload") return { error: "That request no longer exists." };
-    title = item.title;
+    title = plainLinks(item.title);
   }
   const res = await db
     .prepare("INSERT INTO files (client_id, item_id, category, uploaded_by, r2_key, name, size, type, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
@@ -689,7 +689,7 @@ export async function addItem(db: D1, client: ClientRow, input: ItemInput) {
     .run();
   if (item.kind !== "note") {
     const label = item.kind === "upload" ? "File request" : item.kind === "task" ? "New task" : "New question";
-    await recordEvent(db, client.id, { actor: "admin", type: "request", refId: res.meta.last_row_id, summary: `${label}: ${item.title}` });
+    await recordEvent(db, client.id, { actor: "admin", type: "request", refId: res.meta.last_row_id, summary: `${label}: ${plainLinks(item.title)}` });
   }
   return { ok: true, id: res.meta.last_row_id };
 }

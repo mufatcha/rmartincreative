@@ -107,3 +107,13 @@ export function embedUrl(href: string, type: string): string | null {
   }
   return null;
 }
+
+// ── Links in text Ryan writes (notes, plan details, item titles and help text) ──
+
+/** [label](https://…), [label](#uploads) (another view of the same page, opened
+ *  in the same tab), or a bare https://… address. Trailing punctuation isn't
+ *  part of a bare link ("see https://x.com." → https://x.com). Used by LinkText. */
+export const LINK = /\[([^\]\n]{1,200})\]\((https?:\/\/[^\s)]+|#[\w-]+)\)|(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g;
+
+/** The text as it reads on the page, the link code removed: for labels, the activity log and emails. */
+export const plainLinks = (text: string) => text.replace(LINK, (whole, label?: string) => label ?? whole);

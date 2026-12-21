@@ -16,7 +16,7 @@ import PlanEditor from "../PlanEditor";
 import ReviewsEditor from "../ReviewsEditor";
 import ShareBox from "../ShareBox";
 import SiteLinks from "../SiteLinks";
-import LinkText from "../../components/LinkText";
+import LinkText, { LinkButton, soleLink } from "../../components/LinkText";
 
 export function ago(t: number | null): string {
   if (!t) return "never";
@@ -186,11 +186,19 @@ export default function AdminClient({ initial, siteUrl }: { initial: AdminPortal
         </ItemShell>
       );
     }
+    // Info text whose note is just a link shows as a button, as on the client's page.
+    const button = soleLink(item.help);
     return (
       <div key={item.id} className="my-4 flex gap-3 rounded-2xl bg-violet-50 px-5 py-4 text-[15px]">
         <div className="min-w-0 flex-1">
           {item.title && <p className="font-semibold"><LinkText text={item.title} /></p>}
-          {item.help && <p className="mt-1 whitespace-pre-wrap text-ink-soft"><LinkText text={item.help} /></p>}
+          {button ? (
+            <div className={item.title ? "mt-3" : ""}>
+              <LinkButton {...button} />
+            </div>
+          ) : (
+            item.help && <p className="mt-1 whitespace-pre-wrap text-ink-soft"><LinkText text={item.help} /></p>
+          )}
         </div>
         {tools}
       </div>

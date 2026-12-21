@@ -80,7 +80,18 @@ export default function ItemEditor({
         <label className="mb-1 block text-xs font-semibold text-ink-soft" htmlFor="item-help">
           {kind === "note" ? "Note" : "Help text (optional)"}
         </label>
-        <textarea id="item-help" rows={2} value={help} onChange={(e) => setHelp(e.target.value)} className={`${input} field-sizing-content min-h-16`} />
+        <textarea
+          id="item-help"
+          rows={2}
+          value={help}
+          onChange={(e) => setHelp(e.target.value)}
+          placeholder={
+            kind === "note"
+              ? "Paste a link, or write [link text](https://…) or [link text](#uploads). A link on its own shows as a big button."
+              : "Paste a link, or write [link text](https://…) or [link text](#uploads)"
+          }
+          className={`${input} field-sizing-content min-h-16`}
+        />
       </div>
       {kind === "question" && (
         <div className="grid gap-3 sm:grid-cols-2">

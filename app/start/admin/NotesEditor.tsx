@@ -162,7 +162,7 @@ function NoteForm({
         />
         <p className="mt-1 text-xs text-ink-soft">
           Line breaks are kept. Lines starting with &gt; show as a quote (end it with a &ldquo;&gt; — Name&rdquo; line to credit it). Paste a link to make
-          it clickable, or write [link text](https://…).
+          it clickable, or write [link text](https://…). [link text](#uploads) opens their upload page in the same tab.
         </p>
       </div>
       {note && noteNeedsAck(note) === false && (

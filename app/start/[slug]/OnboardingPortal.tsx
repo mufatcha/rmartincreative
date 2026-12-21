@@ -15,7 +15,7 @@ import SiteAddresses from "../components/SiteAddresses";
 import PlanView, { countPlanChanges } from "../components/PlanView";
 import PortalNav, { type NavView } from "../components/PortalNav";
 import { usePortal } from "../components/usePortal";
-import LinkText from "../components/LinkText";
+import LinkText, { LinkButton, soleLink } from "../components/LinkText";
 
 const ADMIN_NAME = "Ryan";
 
@@ -268,6 +268,8 @@ export default function OnboardingPortal({ initial, preview = false }: { initial
         </ItemShell>
       );
     }
+    // Info text whose note is just a link: a big button, so it isn't missed.
+    const button = soleLink(item.help);
     return (
       <div key={item.id} className="my-4 rounded-2xl bg-violet-50 px-5 py-4 text-[15px] text-ink">
         {item.title && (
@@ -276,10 +278,16 @@ export default function OnboardingPortal({ initial, preview = false }: { initial
             {fresh}
           </p>
         )}
-        {item.help && (
-          <p className="mt-1 whitespace-pre-wrap text-ink-soft">
-            <LinkText text={item.help} />
-          </p>
+        {button ? (
+          <div className={item.title ? "mt-3" : ""}>
+            <LinkButton {...button} />
+          </div>
+        ) : (
+          item.help && (
+            <p className="mt-1 whitespace-pre-wrap text-ink-soft">
+              <LinkText text={item.help} />
+            </p>
+          )
         )}
       </div>
     );

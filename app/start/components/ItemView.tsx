@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import type { SaveStatus } from "./usePortal";
 import LinkText from "./LinkText";
+import { plainLinks } from "../../lib/onboarding/links";
 
 /** The circle beside each item: a check once it's done. For tasks it's the checkbox. */
 export function DoneMark({
@@ -77,12 +78,12 @@ export function ItemShell({
 }) {
   return (
     <div className="flex gap-3.5 py-5">
-      <DoneMark done={done} onToggle={onToggle} label={title} />
+      <DoneMark done={done} onToggle={onToggle} label={plainLinks(title)} />
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <label id={`${titleId}-label`} htmlFor={titleId} className={`block font-semibold leading-snug ${done && onToggle ? "text-ink-soft line-through decoration-ink/30" : "text-ink"}`}>
-              {title}
+              <LinkText text={title} />
               {badge}
             </label>
             {help && <p className="mt-1 whitespace-pre-wrap text-sm text-ink-soft">
