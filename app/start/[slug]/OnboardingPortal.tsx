@@ -272,7 +272,7 @@ export default function OnboardingPortal({ initial, preview = false }: { initial
       <div key={item.id} className="my-4 rounded-2xl bg-violet-50 px-5 py-4 text-[15px] text-ink">
         {item.title && (
           <p className="font-semibold">
-            {item.title}
+            <LinkText text={item.title} />
             {fresh}
           </p>
         )}

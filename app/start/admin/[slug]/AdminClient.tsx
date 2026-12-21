@@ -189,7 +189,7 @@ export default function AdminClient({ initial, siteUrl }: { initial: AdminPortal
     return (
       <div key={item.id} className="my-4 flex gap-3 rounded-2xl bg-violet-50 px-5 py-4 text-[15px]">
         <div className="min-w-0 flex-1">
-          {item.title && <p className="font-semibold">{item.title}</p>}
+          {item.title && <p className="font-semibold"><LinkText text={item.title} /></p>}
           {item.help && <p className="mt-1 whitespace-pre-wrap text-ink-soft"><LinkText text={item.help} /></p>}
         </div>
         {tools}
