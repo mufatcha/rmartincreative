@@ -9,6 +9,17 @@ export function isDemoPath(pathname: string) {
   return pathname === "/demos" || pathname.startsWith("/demos/");
 }
 
+/** Greeting cards sent as a link (app/merry-christmas-2026): just the card, so no
+ *  site header, footer, or "get a quote" bar. */
+export function isGreetingPath(pathname: string) {
+  return pathname.startsWith("/merry-christmas");
+}
+
+/** Pages that hide the site header and footer. */
+export function isBarePath(pathname: string) {
+  return isDemoPath(pathname) || isGreetingPath(pathname);
+}
+
 /** Client onboarding pages (app/start) are private working pages: no footer or
  *  "get a quote" bar, so the chat button has the bottom of the screen. */
 export function isPortalPath(pathname: string) {
@@ -17,5 +28,5 @@ export function isPortalPath(pathname: string) {
 
 export default function HideOnDemos({ children, alsoPortal = false }: { children: ReactNode; alsoPortal?: boolean }) {
   const pathname = usePathname();
-  return isDemoPath(pathname) || (alsoPortal && isPortalPath(pathname)) ? null : children;
+  return isBarePath(pathname) || (alsoPortal && isPortalPath(pathname)) ? null : children;
 }

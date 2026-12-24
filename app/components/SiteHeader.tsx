@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { isDemoPath } from "./HideOnDemos";
+import { isBarePath } from "./HideOnDemos";
 import QuoteModal from "./QuoteModal";
 import { IconArrowRight } from "./icons";
 import type { SeasonalNavLink } from "../lib/season";
@@ -72,7 +72,7 @@ export default function SiteHeader({
     setMenuOpen(false);
   };
 
-  if (isDemoPath(pathname)) return null;
+  if (isBarePath(pathname)) return null;
 
   return (
     <header
